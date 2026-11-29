@@ -18,6 +18,8 @@
       --text-muted: #8b949e;
       --accent: #3b82f6;
       --accent-soft: rgba(59, 130, 246, 0.16);
+      --purple: #a855f7;
+      --purple-soft: rgba(168, 85, 247, 0.16);
       --green: #22c55e;
       --green-soft: rgba(34, 197, 94, 0.14);
       --amber: #f59e0b;
@@ -53,7 +55,7 @@
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(13, 17, 23, 0.94);
+      background: rgba(13, 17, 23, 0.95);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
@@ -125,19 +127,48 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 8px 4px;
+      padding: 6px 4px 5px;
       text-align: center;
       font-size: 13px;
       font-weight: 600;
       color: var(--text-muted);
       cursor: pointer;
       transition: all 0.15s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+    }
+
+    .day-tab .ver-mini {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      opacity: 0.78;
+    }
+
+    .day-tab.ver-a .ver-mini {
+      color: #60a5fa;
+    }
+
+    .day-tab.ver-b .ver-mini {
+      color: #c084fc;
     }
 
     .day-tab.active {
       background: var(--accent);
       border-color: var(--accent);
       color: #ffffff;
+    }
+
+    .day-tab.active.ver-b {
+      background: var(--purple);
+      border-color: var(--purple);
+    }
+
+    .day-tab.active .ver-mini {
+      color: rgba(255, 255, 255, 0.9);
+      opacity: 1;
     }
 
     .day-tab .dot {
@@ -160,18 +191,23 @@
       background: #bbf7d0;
     }
 
-    /* Day Focus & Progress */
-    .day-meta {
+    /* Version Switcher Row */
+    .version-bar {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-bottom: 6px;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .day-focus-wrap {
+      flex: 1;
+      min-width: 0;
     }
 
     .day-focus {
+      font-size: 12px;
+      color: var(--text-muted);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -179,9 +215,43 @@
     }
 
     .day-stats {
-      white-space: nowrap;
+      font-size: 12px;
       font-weight: 600;
       color: var(--text);
+      margin-top: 1px;
+    }
+
+    .version-switch {
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 2px;
+      flex-shrink: 0;
+    }
+
+    .ver-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .ver-btn.active-a {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .ver-btn.active-b {
+      background: var(--purple);
+      color: #ffffff;
     }
 
     .progress-track {
@@ -198,6 +268,10 @@
       background: linear-gradient(90deg, var(--accent), var(--green));
       border-radius: 99px;
       transition: width 0.25s ease;
+    }
+
+    .progress-fill.ver-b {
+      background: linear-gradient(90deg, var(--purple), var(--green));
     }
 
     /* Main Content Area */
@@ -271,10 +345,18 @@
       white-space: nowrap;
     }
 
+    .last-ref.ver-b {
+      border-left-color: var(--purple);
+    }
+
     .last-ref span.label {
       color: #60a5fa;
       font-weight: 600;
       margin-right: 4px;
+    }
+
+    .last-ref.ver-b span.label {
+      color: #c084fc;
     }
 
     /* Set Table */
@@ -687,7 +769,16 @@
       color: var(--text-muted);
     }
 
-    .modal input[type="text"] {
+    .modal label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .modal input[type="text"],
+    .modal select {
       width: 100%;
       background: var(--bg);
       border: 1px solid var(--border);
@@ -739,7 +830,7 @@
 </head>
 <body>
 
-  <!-- Top Sticky Bar (Log controls + Day tabs) -->
+  <!-- Top Sticky Bar (Log controls + Day tabs + Version Switch) -->
   <header class="top-bar" id="topBar">
     <div class="top-row">
       <div class="week-select-wrap">
@@ -752,9 +843,15 @@
 
     <div id="logHeaderExtras">
       <div class="day-tabs" id="dayTabs"></div>
-      <div class="day-meta">
-        <div class="day-focus" id="dayFocus"></div>
-        <div class="day-stats" id="dayStats">0/0 sets</div>
+      <div class="version-bar">
+        <div class="day-focus-wrap">
+          <div class="day-focus" id="dayFocus"></div>
+          <div class="day-stats" id="dayStats">0/0 sets</div>
+        </div>
+        <div class="version-switch" role="group" aria-label="Workout Version">
+          <button type="button" class="ver-btn" id="verBtnA">Workout A</button>
+          <button type="button" class="ver-btn" id="verBtnB">Workout B</button>
+        </div>
       </div>
       <div class="progress-track">
         <div class="progress-fill" id="dayProgressFill"></div>
@@ -826,6 +923,14 @@
       </div>
 
       <div class="panel">
+        <h2>Current Week Defaults</h2>
+        <div class="btn-stack">
+          <button class="action-btn" id="setWeekAllABtn">Set All Days in Current Week to Workout A</button>
+          <button class="action-btn" id="setWeekAllBBtn">Set All Days in Current Week to Workout B</button>
+        </div>
+      </div>
+
+      <div class="panel">
         <h2>Backup & Export</h2>
         <div class="btn-stack">
           <button class="action-btn primary" id="exportCsvBtn">Export All Logs to CSV</button>
@@ -880,8 +985,16 @@
   <div class="modal-backdrop" id="weekModal">
     <div class="modal">
       <h3 id="weekModalTitle">Start New Week</h3>
-      <p id="weekModalDesc">Create a fresh log for your next training week. Past weeks stay archived.</p>
-      <input type="text" id="weekNameInput" placeholder="e.g., December - Week 2" />
+      <p id="weekModalDesc">Create a fresh log for your next training week. You can still switch any individual day between Workout A and B anytime.</p>
+      <label for="weekNameInput">Week Name</label>
+      <input type="text" id="weekNameInput" placeholder="e.g., December - Week 6" />
+      <div id="weekDefaultVersionWrap">
+        <label for="weekDefaultVersionSelect">Default Workout Version</label>
+        <select id="weekDefaultVersionSelect">
+          <option value="A">Workout A</option>
+          <option value="B">Workout B</option>
+        </select>
+      </div>
       <div class="modal-actions">
         <button class="pill-btn" id="weekModalCancel">Cancel</button>
         <button class="pill-btn primary" id="weekModalSave">Save</button>
@@ -894,8 +1007,9 @@
   <script>
     (function () {
       const STORAGE_KEY = 'workout_tracker_v1';
+      const CURRENT_SCHEMA = 2;
 
-      // Exact split template from Routine - Workout Tracker.pdf
+      // Full split templates for both Workout A and Workout B
       const SPLIT_TEMPLATE = [
         {
           id: 'mon',
@@ -903,15 +1017,26 @@
           name: 'Monday',
           jsDay: 1,
           focus: 'Chest, Back, Shoulders, Bicep, Tricep',
-          exercises: [
-            { name: 'Pec Fly', sets: 3 },
-            { name: 'Incline DB Press', sets: 3 },
-            { name: 'Straight Bar Row', sets: 3 },
-            { name: 'V-Bar Pulldown', sets: 3 },
-            { name: 'DB Lateral Raises', sets: 3 },
-            { name: 'Bicep Cable Curl', sets: 2 },
-            { name: 'EZ-Bar Pushdown', sets: 3 }
-          ]
+          versions: {
+            A: [
+              { name: 'Pec Fly', sets: 3 },
+              { name: 'Incline DB Press', sets: 3 },
+              { name: 'Straight Bar Row', sets: 3 },
+              { name: 'V-Bar Pulldown', sets: 3 },
+              { name: 'DB Lateral Raises', sets: 3 },
+              { name: 'Bicep Cable Curl', sets: 2 },
+              { name: 'EZ-Bar Pushdown', sets: 3 }
+            ],
+            B: [
+              { name: 'Cable Crossover', sets: 3 },
+              { name: 'Incline DB Press', sets: 3 },
+              { name: 'V-Bar Row', sets: 3 },
+              { name: 'Lat Pulldown', sets: 3 },
+              { name: 'DB Lateral Raises', sets: 3 },
+              { name: 'Hammer Curl', sets: 2 },
+              { name: 'EZ-Bar Pushdown', sets: 2 }
+            ]
+          }
         },
         {
           id: 'tue',
@@ -919,17 +1044,30 @@
           name: 'Tuesday',
           jsDay: 2,
           focus: 'Quads, Hams, Inner Thigh, Glutes, Calves, Abs',
-          exercises: [
-            { name: 'Leg Extension', sets: 3 },
-            { name: 'Leg Press', sets: 2 },
-            { name: 'Leg Curl', sets: 3 },
-            { name: 'RDL', sets: 2 },
-            { name: 'Adductor', sets: 2 },
-            { name: 'Abductor', sets: 2 },
-            { name: 'Standing Calves', sets: 3 },
-            { name: 'Cable Crunches', sets: 2 },
-            { name: 'Side Crunches', sets: 2 }
-          ]
+          versions: {
+            A: [
+              { name: 'Leg Extension', sets: 3 },
+              { name: 'Leg Press', sets: 2 },
+              { name: 'Leg Curl', sets: 3 },
+              { name: 'RDL', sets: 2 },
+              { name: 'Adductor', sets: 2 },
+              { name: 'Abductor', sets: 2 },
+              { name: 'Standing Calves', sets: 3 },
+              { name: 'Cable Crunches', sets: 2 },
+              { name: 'Side Crunches', sets: 2 }
+            ],
+            B: [
+              { name: 'Leg Curl', sets: 3 },
+              { name: 'Leg Press', sets: 2 },
+              { name: 'Leg Extension', sets: 3 },
+              { name: 'RDL', sets: 2 },
+              { name: 'Adductor', sets: 2 },
+              { name: 'Abductor', sets: 2 },
+              { name: 'Standing Calves', sets: 3 },
+              { name: 'Cable Crunches', sets: 2 },
+              { name: 'Side Crunches', sets: 2 }
+            ]
+          }
         },
         {
           id: 'thu',
@@ -937,16 +1075,28 @@
           name: 'Thursday',
           jsDay: 4,
           focus: 'Back, Bicep, Traps',
-          exercises: [
-            { name: 'Lat Pulldown', sets: 3 },
-            { name: 'T-Bar Rowing', sets: 3 },
-            { name: 'Lat Pullovers', sets: 3 },
-            { name: 'Dumbbell/Cable Rowing', sets: 4 },
-            { name: 'Pec Rear Flies', sets: 2 },
-            { name: 'Incline Bicep Curl', sets: 2 },
-            { name: 'Hammer Curl', sets: 2 },
-            { name: 'DB Shrugs', sets: 2 }
-          ]
+          versions: {
+            A: [
+              { name: 'Lat Pulldown', sets: 3 },
+              { name: 'T-Bar Rowing', sets: 3 },
+              { name: 'Lat Pullovers', sets: 3 },
+              { name: 'Dumbbell/Cable Rowing', sets: 4 },
+              { name: 'Pec Rear Flies', sets: 2 },
+              { name: 'Incline Bicep Curl', sets: 2 },
+              { name: 'Hammer Curl', sets: 2 },
+              { name: 'DB Shrugs', sets: 2 }
+            ],
+            B: [
+              { name: 'Lat Pullovers', sets: 3 },
+              { name: 'T-Bar Rowing', sets: 3 },
+              { name: 'V-Bar Pulldown', sets: 3 },
+              { name: 'Dumbbell/Cable Rowing', sets: 4 },
+              { name: 'Face Pulls', sets: 2 },
+              { name: 'Incline Hammer Curl', sets: 2 },
+              { name: 'EZ-Bar Cable Curl', sets: 2 },
+              { name: 'Machine Shrugs', sets: 2 }
+            ]
+          }
         },
         {
           id: 'fri',
@@ -954,17 +1104,30 @@
           name: 'Friday',
           jsDay: 5,
           focus: 'Chest, Shoulders, Triceps, Abs',
-          exercises: [
-            { name: 'Incline DB Press', sets: 2 },
-            { name: 'Flat Smith Press', sets: 3 },
-            { name: 'Shoulder DB Press', sets: 2 },
-            { name: 'Lateral Raises', sets: 3 },
-            { name: 'Cable Crossover', sets: 2 },
-            { name: 'EZ-Bar Overhead', sets: 2 },
-            { name: 'Tricep Rope Extension', sets: 3 },
-            { name: 'Cable Crunches', sets: 2 },
-            { name: 'Leg Raises', sets: 2 }
-          ]
+          versions: {
+            A: [
+              { name: 'Incline DB Press', sets: 2 },
+              { name: 'Flat Smith Press', sets: 3 },
+              { name: 'Shoulder DB Press', sets: 2 },
+              { name: 'Lateral Raises', sets: 3 },
+              { name: 'Cable Crossover', sets: 2 },
+              { name: 'EZ-Bar Overhead', sets: 2 },
+              { name: 'Tricep Rope Extension', sets: 3 },
+              { name: 'Cable Crunches', sets: 2 },
+              { name: 'Leg Raises', sets: 2 }
+            ],
+            B: [
+              { name: 'Flat Smith Press', sets: 3 },
+              { name: 'Incline DB Press', sets: 3 },
+              { name: 'Shoulder Smith Press', sets: 3 },
+              { name: 'Lateral Raises', sets: 3 },
+              { name: 'Pec Fly', sets: 3 },
+              { name: 'EZ-Bar Overhead', sets: 3 },
+              { name: 'Tricep Rope Extension', sets: 3 },
+              { name: 'Cable Crunches', sets: 2 },
+              { name: 'Leg Raises', sets: 2 }
+            ]
+          }
         },
         {
           id: 'sat',
@@ -972,32 +1135,58 @@
           name: 'Saturday',
           jsDay: 6,
           focus: 'Quads, Hams, Inner Thigh, Glutes, Calves, Abs',
-          exercises: [
-            { name: 'Leg Curl', sets: 3 },
-            { name: 'Leg Press', sets: 2 },
-            { name: 'Leg Extension', sets: 3 },
-            { name: 'RDL', sets: 2 },
-            { name: 'Adductor', sets: 2 },
-            { name: 'Abductor', sets: 2 },
-            { name: 'Standing Calves', sets: 3 },
-            { name: 'Cable Crunches', sets: 2 },
-            { name: 'Side Crunches', sets: 2 }
-          ]
+          versions: {
+            A: [
+              { name: 'Leg Curl', sets: 3 },
+              { name: 'Leg Press', sets: 2 },
+              { name: 'Leg Extension', sets: 3 },
+              { name: 'RDL', sets: 2 },
+              { name: 'Adductor', sets: 2 },
+              { name: 'Abductor', sets: 2 },
+              { name: 'Standing Calves', sets: 3 },
+              { name: 'Cable Crunches', sets: 2 },
+              { name: 'Side Crunches', sets: 2 }
+            ],
+            B: [
+              { name: 'RDL', sets: 3 },
+              { name: 'Leg Press', sets: 2 },
+              { name: 'Leg Curl', sets: 3 },
+              { name: 'Leg Extension', sets: 2 },
+              { name: 'Adductor', sets: 2 },
+              { name: 'Abductor', sets: 2 },
+              { name: 'Standing Calves', sets: 3 },
+              { name: 'Cable Crunches', sets: 2 },
+              { name: 'Side Crunches', sets: 2 }
+            ]
+          }
         }
       ];
 
-      function createEmptyWeek(name) {
+      function buildExercisesFor(dayId, version) {
+        const dayMeta = SPLIT_TEMPLATE.find(d => d.id === dayId);
+        const list = (dayMeta && dayMeta.versions[version]) || [];
+        return list.map(ex => ({
+          name: ex.name,
+          note: '',
+          sets: Array.from({ length: ex.sets }, () => ({ weight: '', reps: '', done: false }))
+        }));
+      }
+
+      function createEmptyWeek(name, defaultVersion = 'A') {
         const days = {};
         SPLIT_TEMPLATE.forEach(day => {
-          days[day.id] = day.exercises.map(ex => ({
-            name: ex.name,
-            note: '',
-            sets: Array.from({ length: ex.sets }, () => ({ weight: '', reps: '', done: false }))
-          }));
+          days[day.id] = {
+            activeVersion: defaultVersion,
+            versions: {
+              A: buildExercisesFor(day.id, 'A'),
+              B: buildExercisesFor(day.id, 'B')
+            }
+          };
         });
         return {
           id: 'wk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
           name,
+          defaultVersion,
           createdAt: new Date().toISOString(),
           days
         };
@@ -1009,27 +1198,116 @@
         return match ? match.id : 'mon';
       }
 
+      function getDayRecord(wk, dayId) {
+        if (!wk.days) wk.days = {};
+        const rec = wk.days[dayId];
+        // Handle legacy v1 format (array of exercises) or missing day
+        if (Array.isArray(rec)) {
+          wk.days[dayId] = {
+            activeVersion: 'A',
+            versions: {
+              A: rec,
+              B: buildExercisesFor(dayId, 'B')
+            }
+          };
+        } else if (!rec || !rec.versions) {
+          const defVer = wk.defaultVersion || 'A';
+          wk.days[dayId] = {
+            activeVersion: defVer,
+            versions: {
+              A: buildExercisesFor(dayId, 'A'),
+              B: buildExercisesFor(dayId, 'B')
+            }
+          };
+        } else {
+          if (!rec.activeVersion) rec.activeVersion = wk.defaultVersion || 'A';
+          if (!rec.versions.A) rec.versions.A = buildExercisesFor(dayId, 'A');
+          if (!rec.versions.B) rec.versions.B = buildExercisesFor(dayId, 'B');
+        }
+        return wk.days[dayId];
+      }
+
+      function getActiveExercises(wk, dayId) {
+        const rec = getDayRecord(wk, dayId);
+        return rec.versions[rec.activeVersion] || [];
+      }
+
+      function migrateState(parsed) {
+        let changed = false;
+        // Ensure every week/day is migrated to v2 A/B structure
+        parsed.weeks.forEach((wk, idx) => {
+          if (!wk.defaultVersion) {
+            wk.defaultVersion = idx % 2 === 0 ? 'A' : 'B';
+            changed = true;
+          }
+          SPLIT_TEMPLATE.forEach(day => {
+            const before = wk.days && wk.days[day.id];
+            if (Array.isArray(before) || !before || !before.versions) {
+              getDayRecord(wk, day.id);
+              changed = true;
+            }
+          });
+        });
+
+        // If upgrading from v1 and user only had Week 1, pre-populate Weeks 2-5
+        if (!parsed.schemaVersion || parsed.schemaVersion < CURRENT_SCHEMA) {
+          const presetWeeks = [
+            { name: 'December - Week 1', ver: 'A' },
+            { name: 'December - Week 2', ver: 'B' },
+            { name: 'December - Week 3', ver: 'A' },
+            { name: 'December - Week 4', ver: 'B' },
+            { name: 'December - Week 5', ver: 'A' }
+          ];
+          if (parsed.weeks.length < 5) {
+            for (let i = parsed.weeks.length; i < 5; i++) {
+              parsed.weeks.push(createEmptyWeek(presetWeeks[i].name, presetWeeks[i].ver));
+            }
+          }
+          parsed.schemaVersion = CURRENT_SCHEMA;
+          changed = true;
+        }
+
+        return { state: parsed, changed };
+      }
+
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && Array.isArray(parsed.weeks) && parsed.weeks.length > 0) {
-              return parsed;
+              const migrated = migrateState(parsed);
+              if (migrated.changed) {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated.state));
+              }
+              return migrated.state;
             }
           }
         } catch (e) {
           console.error('Failed to load state', e);
         }
-        const initialWeek = createEmptyWeek('December - Week 1');
-        return {
+
+        const initialWeeks = [
+          createEmptyWeek('December - Week 1', 'A'),
+          createEmptyWeek('December - Week 2', 'B'),
+          createEmptyWeek('December - Week 3', 'A'),
+          createEmptyWeek('December - Week 4', 'B'),
+          createEmptyWeek('December - Week 5', 'A')
+        ];
+
+        const fresh = {
+          schemaVersion: CURRENT_SCHEMA,
           unit: 'kg',
           restSeconds: 90,
           autoTimer: true,
-          currentWeekId: initialWeek.id,
+          currentWeekId: initialWeeks[0].id,
           currentDayId: getDefaultDayId(),
-          weeks: [initialWeek]
+          weeks: initialWeeks
         };
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+        } catch (e) {}
+        return fresh;
       }
 
       let state = loadState();
@@ -1047,7 +1325,7 @@
       function getCurrentWeek() {
         let wk = state.weeks.find(w => w.id === state.currentWeekId);
         if (!wk) {
-          wk = state.weeks[state.weeks.length - 1];
+          wk = state.weeks[0];
           state.currentWeekId = wk.id;
         }
         return wk;
@@ -1057,7 +1335,7 @@
         return name.trim().toLowerCase().replace(/\s+/g, ' ');
       }
 
-      // Find most recent prior logged performance for an exercise
+      // Find most recent prior logged performance for an exercise across A or B
       function getLastPerformance(exerciseName, currentWeekId, currentDayId) {
         const target = normalizeExName(exerciseName);
         const curWeekIdx = state.weeks.findIndex(w => w.id === currentWeekId);
@@ -1069,18 +1347,24 @@
           const startDayIdx = wi === curWeekIdx ? curDayIdx - 1 : dayOrder.length - 1;
           for (let di = startDayIdx; di >= 0; di--) {
             const dId = dayOrder[di];
-            const list = wk.days[dId] || [];
-            const match = list.find(e => normalizeExName(e.name) === target);
-            if (match) {
-              const filled = match.sets.filter(s => s.weight !== '' || s.reps !== '');
-              if (filled.length > 0) {
-                const dayMeta = SPLIT_TEMPLATE[di];
-                return {
-                  weekName: wk.name,
-                  dayShort: dayMeta.short,
-                  sets: filled,
-                  note: match.note || ''
-                };
+            const rec = getDayRecord(wk, dId);
+            const activeVer = rec.activeVersion;
+            const otherVer = activeVer === 'A' ? 'B' : 'A';
+            for (const ver of [activeVer, otherVer]) {
+              const list = rec.versions[ver] || [];
+              const match = list.find(e => normalizeExName(e.name) === target);
+              if (match) {
+                const filled = match.sets.filter(s => s.weight !== '' || s.reps !== '');
+                if (filled.length > 0) {
+                  const dayMeta = SPLIT_TEMPLATE[di];
+                  return {
+                    weekName: wk.name,
+                    dayShort: dayMeta.short,
+                    version: ver,
+                    sets: filled,
+                    note: match.note || ''
+                  };
+                }
               }
             }
           }
@@ -1095,6 +1379,8 @@
       const dayFocusEl = document.getElementById('dayFocus');
       const dayStatsEl = document.getElementById('dayStats');
       const dayProgressFill = document.getElementById('dayProgressFill');
+      const verBtnA = document.getElementById('verBtnA');
+      const verBtnB = document.getElementById('verBtnB');
       const logView = document.getElementById('view-log');
       const logHeaderExtras = document.getElementById('logHeaderExtras');
 
@@ -1205,13 +1491,31 @@
 
       document.getElementById('timerSkipBtn').addEventListener('click', stopTimer);
 
+      // Per-day Workout A / B toggle
+      function setDayVersion(ver) {
+        const wk = getCurrentWeek();
+        const rec = getDayRecord(wk, state.currentDayId);
+        if (rec.activeVersion === ver) return;
+        rec.activeVersion = ver;
+        saveState();
+        renderLogView();
+        const dayMeta = SPLIT_TEMPLATE.find(d => d.id === state.currentDayId);
+        showToast(`${dayMeta.name} switched to Workout ${ver}`);
+      }
+
+      verBtnA.addEventListener('click', () => setDayVersion('A'));
+      verBtnB.addEventListener('click', () => setDayVersion('B'));
+
       // Render Header & Day Tabs
       function renderTopControls() {
         weekSelect.innerHTML = '';
         state.weeks.forEach(wk => {
           const opt = document.createElement('option');
           opt.value = wk.id;
-          opt.textContent = wk.name;
+          const ver = wk.id === state.currentWeekId
+            ? getDayRecord(wk, state.currentDayId).activeVersion
+            : (wk.defaultVersion || 'A');
+          opt.textContent = `${wk.name} (${ver})`;
           if (wk.id === state.currentWeekId) opt.selected = true;
           weekSelect.appendChild(opt);
         });
@@ -1219,7 +1523,7 @@
       }
 
       function getDayCompletion(wk, dayId) {
-        const exercises = wk.days[dayId] || [];
+        const exercises = getActiveExercises(wk, dayId);
         let total = 0;
         let done = 0;
         let volume = 0;
@@ -1241,12 +1545,14 @@
         const wk = getCurrentWeek();
         dayTabsEl.innerHTML = '';
         SPLIT_TEMPLATE.forEach(day => {
+          const rec = getDayRecord(wk, day.id);
           const stats = getDayCompletion(wk, day.id);
+          const ver = rec.activeVersion;
           const btn = document.createElement('button');
-          btn.className = 'day-tab' +
+          btn.className = 'day-tab ' + (ver === 'B' ? 'ver-b' : 'ver-a') +
             (day.id === state.currentDayId ? ' active' : '') +
             (stats.total > 0 && stats.done === stats.total ? ' completed' : '');
-          btn.innerHTML = day.short + '<span class="dot"></span>';
+          btn.innerHTML = `<span>${day.short}</span><span class="ver-mini">${ver}</span><span class="dot"></span>`;
           btn.addEventListener('click', () => {
             state.currentDayId = day.id;
             saveState();
@@ -1256,22 +1562,32 @@
         });
 
         const dayMeta = SPLIT_TEMPLATE.find(d => d.id === state.currentDayId) || SPLIT_TEMPLATE[0];
+        const curRec = getDayRecord(wk, dayMeta.id);
+        const activeVer = curRec.activeVersion;
         const stats = getDayCompletion(wk, dayMeta.id);
+
         dayFocusEl.textContent = dayMeta.focus;
         const volStr = stats.volume > 0 ? ` · ${Math.round(stats.volume).toLocaleString()} ${state.unit}` : '';
         dayStatsEl.textContent = `${stats.done}/${stats.total} sets${volStr}`;
+
+        verBtnA.className = 'ver-btn' + (activeVer === 'A' ? ' active-a' : '');
+        verBtnB.className = 'ver-btn' + (activeVer === 'B' ? ' active-b' : '');
+
         const pct = stats.total > 0 ? Math.round((stats.done / stats.total) * 100) : 0;
         dayProgressFill.style.width = pct + '%';
+        dayProgressFill.classList.toggle('ver-b', activeVer === 'B');
       }
 
       function renderLogView() {
         renderTopControls();
         renderDayTabsAndMeta();
         const wk = getCurrentWeek();
-        const exercises = wk.days[state.currentDayId] || [];
+        const curRec = getDayRecord(wk, state.currentDayId);
+        const activeVer = curRec.activeVersion;
+        const exercises = curRec.versions[activeVer] || [];
         logView.innerHTML = '';
 
-        exercises.forEach((ex, exIdx) => {
+        exercises.forEach((ex) => {
           const allDone = ex.sets.length > 0 && ex.sets.every(s => s.done);
           const doneCount = ex.sets.filter(s => s.done).length;
 
@@ -1291,8 +1607,8 @@
           if (last) {
             const summary = last.sets.map(s => `${s.weight || '0'}${state.unit}×${s.reps || '0'}`).join('  |  ');
             const refDiv = document.createElement('div');
-            refDiv.className = 'last-ref';
-            refDiv.innerHTML = `<span class="label">Last (${escapeHtml(last.weekName)} · ${last.dayShort}):</span> ${escapeHtml(summary)}`;
+            refDiv.className = 'last-ref' + (activeVer === 'B' ? ' ver-b' : '');
+            refDiv.innerHTML = `<span class="label">Last (${escapeHtml(last.weekName)} · ${last.dayShort} · ${last.version}):</span> ${escapeHtml(summary)}`;
             card.appendChild(refDiv);
           }
 
@@ -1364,7 +1680,6 @@
             chkBtn.setAttribute('aria-label', `Mark Set ${setIdx + 1} Complete`);
             chkBtn.addEventListener('click', () => {
               setObj.done = !setObj.done;
-              // If user taps check with blank inputs but previous placeholder exists, keep blank (don't force)
               saveState();
               if (setObj.done && state.autoTimer) {
                 startTimer(state.restSeconds);
@@ -1416,13 +1731,15 @@
         });
       }
 
-      // Progress View
+      // Progress View (combines Workout A & B exercises)
       function getAllUniqueExercises() {
         const seen = new Map();
         SPLIT_TEMPLATE.forEach(day => {
-          day.exercises.forEach(ex => {
-            const key = normalizeExName(ex.name);
-            if (!seen.has(key)) seen.set(key, ex.name);
+          ['A', 'B'].forEach(ver => {
+            (day.versions[ver] || []).forEach(ex => {
+              const key = normalizeExName(ex.name);
+              if (!seen.has(key)) seen.set(key, ex.name);
+            });
           });
         });
         return Array.from(seen.values());
@@ -1453,32 +1770,35 @@
 
         state.weeks.forEach(wk => {
           SPLIT_TEMPLATE.forEach(day => {
-            const exList = wk.days[day.id] || [];
-            const match = exList.find(e => normalizeExName(e.name) === target);
-            if (!match) return;
-            const validSets = match.sets.filter(s => parseFloat(s.weight) > 0 && parseFloat(s.reps) > 0);
-            if (validSets.length === 0) return;
+            const rec = getDayRecord(wk, day.id);
+            ['A', 'B'].forEach(ver => {
+              const exList = rec.versions[ver] || [];
+              const match = exList.find(e => normalizeExName(e.name) === target);
+              if (!match) return;
+              const validSets = match.sets.filter(s => parseFloat(s.weight) > 0 && parseFloat(s.reps) > 0);
+              if (validSets.length === 0) return;
 
-            let topWeight = 0;
-            let sessionVol = 0;
-            validSets.forEach(s => {
-              const w = parseFloat(s.weight);
-              const r = parseFloat(s.reps);
-              if (w > topWeight) topWeight = w;
-              if (w > bestWeight) bestWeight = w;
-              const e1rm = w * (1 + r / 30);
-              if (e1rm > best1RM) best1RM = e1rm;
-              sessionVol += w * r;
-            });
-            if (sessionVol > bestVol) bestVol = sessionVol;
+              let topWeight = 0;
+              let sessionVol = 0;
+              validSets.forEach(s => {
+                const w = parseFloat(s.weight);
+                const r = parseFloat(s.reps);
+                if (w > topWeight) topWeight = w;
+                if (w > bestWeight) bestWeight = w;
+                const e1rm = w * (1 + r / 30);
+                if (e1rm > best1RM) best1RM = e1rm;
+                sessionVol += w * r;
+              });
+              if (sessionVol > bestVol) bestVol = sessionVol;
 
-            sessions.push({
-              label: `${wk.name} (${day.short})`,
-              shortLabel: `${wk.name.replace(/Week\s*/i, 'W').slice(-4)} ${day.short}`,
-              topWeight,
-              volume: sessionVol,
-              sets: validSets,
-              note: match.note || ''
+              sessions.push({
+                label: `${wk.name} (${day.short} · ${ver})`,
+                shortLabel: `${wk.name.replace(/Week\s*/i, 'W').slice(-3)} ${day.short}`,
+                topWeight,
+                volume: sessionVol,
+                sets: validSets,
+                note: match.note || ''
+              });
             });
           });
         });
@@ -1584,25 +1904,45 @@
         saveState();
       });
 
+      // Bulk set current week to A or B
+      function setCurrentWeekVersion(ver) {
+        const wk = getCurrentWeek();
+        wk.defaultVersion = ver;
+        SPLIT_TEMPLATE.forEach(day => {
+          const rec = getDayRecord(wk, day.id);
+          rec.activeVersion = ver;
+        });
+        saveState();
+        renderLogView();
+        showToast(`All days in "${wk.name}" set to Workout ${ver}`);
+      }
+
+      document.getElementById('setWeekAllABtn').addEventListener('click', () => setCurrentWeekVersion('A'));
+      document.getElementById('setWeekAllBBtn').addEventListener('click', () => setCurrentWeekVersion('B'));
+
       // Export CSV
       document.getElementById('exportCsvBtn').addEventListener('click', () => {
-        const rows = [['Week', 'Day', 'Exercise', 'Set', `Weight (${state.unit})`, 'Reps', 'Completed', 'Notes']];
+        const rows = [['Week', 'Day', 'Version', 'Exercise', 'Set', `Weight (${state.unit})`, 'Reps', 'Completed', 'Notes']];
         state.weeks.forEach(wk => {
           SPLIT_TEMPLATE.forEach(day => {
-            (wk.days[day.id] || []).forEach(ex => {
-              ex.sets.forEach((s, idx) => {
-                if (s.weight !== '' || s.reps !== '' || s.done) {
-                  rows.push([
-                    wk.name,
-                    day.name,
-                    ex.name,
-                    idx + 1,
-                    s.weight,
-                    s.reps,
-                    s.done ? 'Yes' : 'No',
-                    ex.note || ''
-                  ]);
-                }
+            const rec = getDayRecord(wk, day.id);
+            ['A', 'B'].forEach(ver => {
+              (rec.versions[ver] || []).forEach(ex => {
+                ex.sets.forEach((s, idx) => {
+                  if (s.weight !== '' || s.reps !== '' || s.done) {
+                    rows.push([
+                      wk.name,
+                      day.name,
+                      `Workout ${ver}`,
+                      ex.name,
+                      idx + 1,
+                      s.weight,
+                      s.reps,
+                      s.done ? 'Yes' : 'No',
+                      ex.note || ''
+                    ]);
+                  }
+                });
               });
             });
           });
@@ -1620,7 +1960,7 @@
         showToast('JSON backup downloaded');
       });
 
-      // Import JSON
+      // Import JSON (supports both v1 and v2 backups)
       const importInput = document.getElementById('importFileInput');
       document.getElementById('importJsonBtn').addEventListener('click', () => importInput.click());
       importInput.addEventListener('change', (e) => {
@@ -1633,7 +1973,7 @@
             if (!imported || !Array.isArray(imported.weeks) || imported.weeks.length === 0) {
               throw new Error('Invalid backup file');
             }
-            state = imported;
+            state = migrateState(imported).state;
             saveState();
             renderLogView();
             renderDataView();
@@ -1662,15 +2002,13 @@
       document.getElementById('clearDayBtn').addEventListener('click', () => {
         const wk = getCurrentWeek();
         const dayMeta = SPLIT_TEMPLATE.find(d => d.id === state.currentDayId);
-        if (!confirm(`Clear all logged weights and reps for ${dayMeta.name} in "${wk.name}"?`)) return;
-        wk.days[state.currentDayId] = dayMeta.exercises.map(ex => ({
-          name: ex.name,
-          note: '',
-          sets: Array.from({ length: ex.sets }, () => ({ weight: '', reps: '', done: false }))
-        }));
+        const rec = getDayRecord(wk, state.currentDayId);
+        const ver = rec.activeVersion;
+        if (!confirm(`Clear all logged weights and reps for ${dayMeta.name} (Workout ${ver}) in "${wk.name}"?`)) return;
+        rec.versions[ver] = buildExercisesFor(state.currentDayId, ver);
         saveState();
         renderLogView();
-        showToast(`${dayMeta.name} cleared`);
+        showToast(`${dayMeta.name} (Workout ${ver}) cleared`);
       });
 
       document.getElementById('deleteWeekBtn').addEventListener('click', () => {
@@ -1707,6 +2045,8 @@
       const weekModalTitle = document.getElementById('weekModalTitle');
       const weekModalDesc = document.getElementById('weekModalDesc');
       const weekNameInput = document.getElementById('weekNameInput');
+      const weekDefaultVersionWrap = document.getElementById('weekDefaultVersionWrap');
+      const weekDefaultVersionSelect = document.getElementById('weekDefaultVersionSelect');
 
       function suggestNextWeekName() {
         const last = state.weeks[state.weeks.length - 1].name;
@@ -1717,11 +2057,19 @@
         return `Week ${state.weeks.length + 1}`;
       }
 
+      function suggestNextWeekVersion() {
+        const lastWk = state.weeks[state.weeks.length - 1];
+        const lastVer = lastWk.defaultVersion || 'A';
+        return lastVer === 'A' ? 'B' : 'A';
+      }
+
       document.getElementById('addWeekBtn').addEventListener('click', () => {
         modalMode = 'add';
         weekModalTitle.textContent = 'Start New Week';
-        weekModalDesc.textContent = 'Create a fresh log for your next training week. Past weeks stay archived.';
+        weekModalDesc.textContent = 'Create a fresh log for your next training week. You can still switch any individual day between Workout A and B anytime.';
         weekNameInput.value = suggestNextWeekName();
+        weekDefaultVersionSelect.value = suggestNextWeekVersion();
+        weekDefaultVersionWrap.style.display = 'block';
         weekModal.classList.add('open');
         setTimeout(() => weekNameInput.focus(), 60);
       });
@@ -1731,6 +2079,7 @@
         weekModalTitle.textContent = 'Rename Week';
         weekModalDesc.textContent = 'Update the label for the currently selected week.';
         weekNameInput.value = getCurrentWeek().name;
+        weekDefaultVersionWrap.style.display = 'none';
         weekModal.classList.add('open');
         setTimeout(() => weekNameInput.focus(), 60);
       });
@@ -1743,10 +2092,11 @@
         const name = weekNameInput.value.trim();
         if (!name) return;
         if (modalMode === 'add') {
-          const nw = createEmptyWeek(name);
+          const defVer = weekDefaultVersionSelect.value || 'A';
+          const nw = createEmptyWeek(name, defVer);
           state.weeks.push(nw);
           state.currentWeekId = nw.id;
-          showToast(`Created "${name}"`);
+          showToast(`Created "${name}" (Workout ${defVer})`);
         } else {
           getCurrentWeek().name = name;
           showToast('Week renamed');
